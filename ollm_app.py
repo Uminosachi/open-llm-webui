@@ -260,14 +260,15 @@ def ollm_inference(chatbot, ollm_model_id, cpp_ollm_model_id, llava_ollm_model_i
                             **model_params.tokenizer_input_kwargs,
                         )
                     elif isinstance(prompt, list) and len(prompt) > 0 and isinstance(prompt[0], dict):
-                        image_message = {
-                            "type": "image",
-                            "image": llava_image,
-                        }
-                        for message in prompt:
-                            if message.get("role") == "user":
-                                message["content"].insert(0, image_message)
-                                break
+                        if llava_image is not None:
+                            image_message = {
+                                "type": "image",
+                                "image": llava_image,
+                            }
+                            for message in prompt:
+                                if message.get("role") == "user":
+                                    message["content"].insert(0, image_message)
+                                    break
                         inputs = tokenizer.apply_chat_template(
                             prompt, **model_params.tokenizer_input_kwargs)
                     else:
@@ -388,7 +389,11 @@ def user(message, history, translate_chk):
     history = _normalize_chatbot_messages(history)
     if len(message.strip()) > 0:
         if translate_chk:
-            message = translate(message, "ja", "en")
+            try:
+                message = translate(message, "ja", "en")
+            except Exception as e:
+                ollm_logging.exception("Failed to translate the input text")
+                raise gr.Error(f"Translation failed: {e}") from e
             ollm_logging.info("Translated input text: " + message)
         return message, history + [{"role": "user", "content": message}, {"role": "assistant", "content": ""}]
     else:
@@ -397,14 +402,17 @@ def user(message, history, translate_chk):
 
 @clear_cache_decorator
 def translate_change(translate_chk):
+    status = "Translation enable" if translate_chk else "Translation disable"
     if translate_chk:
-        load_translator()
-        gr_update = gr.update(visible=True)
-    else:
-        gr_update = gr.update(visible=False)
+        try:
+            load_translator()
+        except Exception as e:
+            # Keep the output box visible so that a later attempt can show its result.
+            ollm_logging.exception("Failed to load the translation model")
+            gr.Warning(f"Translation model could not be loaded: {e}")
+            status = "Translation model could not be loaded"
 
-    ret_status = ["Translation enable" if translate_chk else "Translation disable"] * len(methods_tabs)
-    return ("", gr_update, *ret_status)
+    return ("", gr.update(visible=translate_chk), *([status] * len(methods_tabs)))
 
 
 @clear_cache_decorator
@@ -549,11 +557,11 @@ def on_ui_tabs():
             inference_outputs = [input_text_box, chatbot] + status_text_boxes + [translated_output_text]
             generate_btn.click(
                 fn=user, inputs=[input_text_box, chatbot, translate_chk], outputs=[input_text_box, chatbot]
-            ).then(fn=ollm_inference, inputs=generate_inputs, outputs=inference_outputs)
+            ).success(fn=ollm_inference, inputs=generate_inputs, outputs=inference_outputs)
             input_text_box.submit(
                 fn=user, inputs=[input_text_box, chatbot, translate_chk],
                 outputs=[input_text_box, chatbot]
-            ).then(fn=ollm_inference, inputs=generate_inputs, outputs=inference_outputs)
+            ).success(fn=ollm_inference, inputs=generate_inputs, outputs=inference_outputs)
 
             clear_btn.click(lambda: [], None, [chatbot])
 
