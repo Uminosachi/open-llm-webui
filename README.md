@@ -280,6 +280,7 @@ To download the model:
 * When you enable the `Translate (ja->en/en->ja)` checkbox:
   * Any input in Japanese will be automatically translated to English, and responses in English will be automatically translated back into Japanese.
   * Translation uses [google/translategemma-4b-it](https://huggingface.co/google/translategemma-4b-it). Request access on its model page and log in to Hugging Face before enabling the checkbox.
+  * ⚠️ Note: If the model could not be loaded because access was missing, uncheck and recheck the checkbox after getting access. The reason for the failure is shown in the terminal.
   * ⚠️ Note: About 8.6 GB is downloaded the first time.
   * ⚠️ Note: The translation model uses about 3.5 GB of additional VRAM (4-bit) and stays loaded until the application is restarted. If less than 5 GB of VRAM is free, it runs on the CPU, which is much slower.
 
