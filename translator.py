@@ -1,16 +1,18 @@
-import pysbd
+import threading
+
 import torch
-from tqdm import tqdm
-from transformers import AutoModelForSeq2SeqLM, AutoTokenizer
+from transformers import AutoModelForImageTextToText, AutoProcessor, BitsAndBytesConfig
 
 from custom_logging import ollm_logging
 
+MODEL_ID = "google/translategemma-4b-it"
 MAX_INPUT_TOKENS = 1500
 MAX_NEW_TOKENS = 2048
 MIN_FREE_VRAM_BYTES = 5 * 1024 ** 3
 
-seg_en = pysbd.Segmenter(language="en", clean=False)
-seg_ja = pysbd.Segmenter(language="ja", clean=False)
+_processor = None
+_model = None
+_load_lock = threading.Lock()
 
 
 def _split_blocks(text):
@@ -69,48 +71,86 @@ def select_device():
     return "cpu"
 
 
-def make_translator(model_id, **tokenizer_options):
-    tokenizer = AutoTokenizer.from_pretrained(model_id, **tokenizer_options)
-    model = AutoModelForSeq2SeqLM.from_pretrained(model_id)
-    options = {}
-    if "tgt_lang" in tokenizer_options:
-        options["forced_bos_token_id"] = tokenizer.convert_tokens_to_ids(tokenizer_options["tgt_lang"])
-
-    def translate_segment(segment):
-        inputs = tokenizer(segment, return_tensors="pt")
-        output = model.generate(**inputs, **options)
-        return tokenizer.decode(output[0], skip_special_tokens=True).strip()
-
-    return translate_segment
-
-
-translator_en_ja = None
-translator_ja_en = None
-
-
 def load_translator():
-    global translator_en_ja, translator_ja_en
-    if translator_ja_en is None:
-        translator_ja_en = make_translator("Helsinki-NLP/opus-mt-ja-en")
-    if translator_en_ja is None:
-        translator_en_ja = make_translator("facebook/mbart-large-50-one-to-many-mmt",
-                                           src_lang="en_XX", tgt_lang="ja_XX")
+    """Load the translation model once and share it between both directions."""
+    global _processor, _model
+    with _load_lock:
+        if _model is not None:
+            return
+
+        device = select_device()
+        ollm_logging.info(f"Loading {MODEL_ID} on {device}")
+        model_kwargs = dict(device_map="cpu", dtype=torch.bfloat16)
+        if device == "cuda":
+            model_kwargs.update(dict(
+                device_map={"": 0},
+                quantization_config=BitsAndBytesConfig(
+                    load_in_4bit=True,
+                    bnb_4bit_quant_type="nf4",
+                    bnb_4bit_compute_dtype=torch.bfloat16,
+                ),
+            ))
+        processor = AutoProcessor.from_pretrained(MODEL_ID)
+        model = AutoModelForImageTextToText.from_pretrained(MODEL_ID, **model_kwargs)
+        model.eval()
+        _processor, _model = processor, model
+
+
+def _count_tokens(text):
+    return len(_processor.tokenizer(text, add_special_tokens=False)["input_ids"])
+
+
+def _translate_chunk(text, src_lang, tgt_lang):
+    messages = [{
+        "role": "user",
+        "content": [{
+            "type": "text",
+            "source_lang_code": src_lang,
+            "target_lang_code": tgt_lang,
+            "text": text,
+        }],
+    }]
+    inputs = _processor.apply_chat_template(
+        messages,
+        add_generation_prompt=True,
+        tokenize=True,
+        return_dict=True,
+        return_tensors="pt",
+    ).to(_model.device)
+
+    # The model's generation config has no EOS token, so generation would not stop without these.
+    tokenizer = _processor.tokenizer
+    eos_token_ids = [tokenizer.eos_token_id, tokenizer.convert_tokens_to_ids("<end_of_turn>")]
+    with torch.inference_mode():
+        outputs = _model.generate(
+            **inputs,
+            max_new_tokens=MAX_NEW_TOKENS,
+            do_sample=False,
+            disable_compile=True,
+            eos_token_id=eos_token_ids,
+        )
+    output_ids = outputs[0][inputs["input_ids"].shape[1]:]
+    if len(output_ids) >= MAX_NEW_TOKENS and output_ids[-1].item() not in eos_token_ids:
+        ollm_logging.warning(f"Translation reached {MAX_NEW_TOKENS} tokens and may be cut off.")
+    return _processor.decode(output_ids, skip_special_tokens=True).strip()
 
 
 def translate(text, src_lang, tgt_lang):
-    load_translator()
+    """Translate text between English and Japanese.
 
-    if src_lang == "en" and tgt_lang == "ja":
-        seg_text = seg_en.segment(text)
-        translated_text = []
-        for seg in tqdm(seg_text):
-            translated_text.append(translator_en_ja(seg))
-        return "".join(translated_text)
-    elif src_lang == "ja" and tgt_lang == "en":
-        seg_text = seg_ja.segment(text)
-        translated_text = []
-        for seg in tqdm(seg_text):
-            translated_text.append(translator_ja_en(seg))
-        return "".join(translated_text)
-    else:
-        raise NotImplementedError
+    Args:
+        text (str): Text to translate.
+        src_lang (str): Source language, "en" or "ja".
+        tgt_lang (str): Target language, "ja" or "en".
+
+    Returns:
+        str: Translated text. Blank text is returned unchanged.
+    """
+    if (src_lang, tgt_lang) not in (("en", "ja"), ("ja", "en")):
+        raise NotImplementedError(f"Unsupported translation: {src_lang} -> {tgt_lang}")
+    if not text.strip():
+        return text
+
+    load_translator()
+    chunks = split_text(text, _count_tokens)
+    return "\n\n".join(_translate_chunk(chunk, src_lang, tgt_lang) for chunk in chunks)

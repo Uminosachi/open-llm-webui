@@ -11,8 +11,6 @@ sentencepiece
 # xformers
 # flash-attn
 protobuf
-pysbd
-sacremoses
 einops
 # llama-cpp-python
 bitsandbytes
