@@ -221,18 +221,14 @@ To download the model:
 | Provider      | Model Names                                                                                |
 |---------------|--------------------------------------------------------------------------------------------|
 | Google        | google/gemma-3-4b-it, google/paligemma2-3b-pt-224, google/paligemma2-3b-pt-448             |
-| Microsoft     | Phi-3.5-vision-instruct, Phi-3-vision-128k-instruct                                        |
-| Meta          | Llama-3.2-11B-Vision (limited support as a trial)                                          |
 | llava-hf      | llava-v1.6-mistral-7b-hf, llava-v1.6-vicuna-7b-hf, llava-1.5-7b-hf                         |
-| tinyllava     | TinyLLaVA-Phi-2-SigLIP-3.1B                                                                |
-| openbmb       | MiniCPM-V-2_6-int4, MiniCPM-V-2_6, MiniCPM-Llama3-V-2_5-int4, MiniCPM-Llama3-V-2_5         |
 | SakanaAI      | EvoVLM-JP-v1-7B                                                                            |
 
-#### Access and Download Llama 3 Models
+#### Access and Download Gemma and PaliGemma Models
 
 * Before downloading any models, ensure that you have obtained the necessary access rights through Hugging Face. Please visit the following pages to request access:
-  * [Llama 3.2 Vision model by Meta](https://huggingface.co/meta-llama/Llama-3.2-11B-Vision)
-  * [Llama 3 model by Meta](https://huggingface.co/meta-llama/Meta-Llama-3-8B)
+  * [Gemma 3 model by Google](https://huggingface.co/google/gemma-3-4b-it)
+  * [PaliGemma 2 model by Google](https://huggingface.co/google/paligemma2-3b-pt-224)
 
 ## Usage
 
@@ -290,7 +286,6 @@ To download the model:
 
 | Developer     | Model                                    | License                          |
 | ------------- | ---------------------------------------- | -------------------------------- |
-| Meta          | Llama-3.2                                | [Llama 3.2 Community License][1] |
 | Meta          | Llama-3.1                                | [Llama 3.1 Community License][2] |
 | Meta          | Llama-3                                  | [Llama 3 Community License][3]   |
 | Meta          | Llama-2                                  | [Llama 2 Community License][4]   |
@@ -306,11 +301,8 @@ To download the model:
 | Sanji Watsuki | Kunoichi-7B                              | [CC-BY-NC-4.0][10]               |
 | Hugging Face  | llava-v1.6-mistral-7b-hf                 | [Apache License 2.0][8]          |
 | Hugging Face  | llava-v1.6-vicuna-7b-hf, llava-1.5-7b-hf | [Llama 2 Community License][9]   |
-| TinyLLaVA     | TinyLLaVA-Phi-2-SigLIP-3.1B              | [Apache License 2.0][8]          |
-| OpenBMB       | MiniCPM                                  | [MiniCPM Model License][11]      |
 | Sakana AI     | EvoVLM-JP-v1-7B                          | [Apache License 2.0][12]         |
 
-[1]: https://github.com/meta-llama/llama-models/blob/main/models/llama3_2/LICENSE
 [2]: https://github.com/meta-llama/llama-models/blob/main/models/llama3_1/LICENSE
 [3]: https://github.com/meta-llama/llama3/blob/main/LICENSE
 [4]: https://github.com/facebookresearch/llama/blob/main/LICENSE
@@ -320,5 +312,4 @@ To download the model:
 [8]: https://huggingface.co/datasets/choosealicense/licenses/blob/main/markdown/apache-2.0.md
 [9]: https://ai.meta.com/llama/license/
 [10]: https://spdx.org/licenses/CC-BY-NC-4.0
-[11]: https://github.com/OpenBMB/MiniCPM/blob/main/MiniCPM%20Model%20License.md
 [12]: https://www.apache.org/licenses/LICENSE-2.0

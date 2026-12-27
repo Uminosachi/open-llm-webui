@@ -251,56 +251,31 @@ def ollm_inference(chatbot, ollm_model_id, cpp_ollm_model_id, llava_ollm_model_i
         ollm_logging.info("Generating...")
         if model_params.multimodal_image:
             with ClearCacheContext():
-                if model_params.image_processor_class is None:
-                    if hasattr(model, "chat"):
-                        inputs = model.prepare_chat(
-                            llava_image,
-                            [prompt],
-                            tokenizer,
-                            **model_params.tokenizer_input_kwargs,
-                        )
-                    elif isinstance(prompt, list) and len(prompt) > 0 and isinstance(prompt[0], dict):
-                        if llava_image is not None:
-                            image_message = {
-                                "type": "image",
-                                "image": llava_image,
-                            }
-                            for message in prompt:
-                                if message.get("role") == "user":
-                                    message["content"].insert(0, image_message)
-                                    break
-                        inputs = tokenizer.apply_chat_template(
-                            prompt, **model_params.tokenizer_input_kwargs)
-                    else:
-                        input_args = [
-                            [prompt] if model_params.imagep_config.get("prompt_is_list") else prompt,
-                            llava_image if not model_params.imagep_config.get("image_is_list") else [llava_image],
-                        ]
-                        if model_params.imagep_config.get("image_is_first"):
-                            input_args = input_args[::-1]
-                        inputs = tokenizer(
-                            *input_args,
-                            **model_params.tokenizer_input_kwargs,
-                        )
-                        # ollm_logging.debug(f"Tokenizer class: {tokenizer.tokenizer.__class__.__name__}")
-                        # ollm_logging.debug(f"Processor class: {tokenizer.image_processor.__class__.__name__}")
-                elif hasattr(tokenizer, "image_processor"):
-                    input_ids = LlavaLLM.tokenizer_image_token(
-                        prompt,
-                        tokenizer,
-                        **model_params.tokenizer_input_kwargs,
-                    ).unsqueeze(0)
-                    images = tokenizer.image_processor(
-                        llava_image,
-                        **model_params.image_processor_input_kwargs,
-                    )["pixel_values"]
-                    # ollm_logging.debug(f"Tokenizer class: {tokenizer.__class__.__name__}")
-                    # ollm_logging.debug(f"Processor class: {tokenizer.image_processor.__class__.__name__}")
-                    inputs = dict(inputs=input_ids, images=images)
+                if isinstance(prompt, list) and len(prompt) > 0 and isinstance(prompt[0], dict):
+                    if llava_image is not None:
+                        image_message = {
+                            "type": "image",
+                            "image": llava_image,
+                        }
+                        for message in prompt:
+                            if message.get("role") == "user":
+                                message["content"].insert(0, image_message)
+                                break
+                    inputs = tokenizer.apply_chat_template(
+                        prompt, **model_params.tokenizer_input_kwargs)
                 else:
-                    ollm_logging.error("Image processor is not exist.")
-                    return_status[methods_tabs.index(selected_tab)] = "Image processor is not exist."
-                    return (input_text, chatbot, *return_status, "")
+                    input_args = [
+                        [prompt] if model_params.imagep_config.get("prompt_is_list") else prompt,
+                        llava_image if not model_params.imagep_config.get("image_is_list") else [llava_image],
+                    ]
+                    if model_params.imagep_config.get("image_is_first"):
+                        input_args = input_args[::-1]
+                    inputs = tokenizer(
+                        *input_args,
+                        **model_params.tokenizer_input_kwargs,
+                    )
+                    # ollm_logging.debug(f"Tokenizer class: {tokenizer.tokenizer.__class__.__name__}")
+                    # ollm_logging.debug(f"Processor class: {tokenizer.image_processor.__class__.__name__}")
             if hasattr(model, "device"):
                 inputs = ensure_tensor_on_device(inputs, model.device)
         elif model_params.require_tokenization:
@@ -315,8 +290,6 @@ def ollm_inference(chatbot, ollm_model_id, cpp_ollm_model_id, llava_ollm_model_i
             inputs = prompt
 
         generate_kwargs = model_params.get_generate_kwargs(tokenizer, inputs, ollm_model_id, generate_params)
-        if hasattr(model_params, "reset_model") and callable(model_params.reset_model):
-            model_params.reset_model(model)
 
         t1 = time.time()
         with ClearCacheContext(), torch.no_grad():
@@ -325,10 +298,7 @@ def ollm_inference(chatbot, ollm_model_id, cpp_ollm_model_id, llava_ollm_model_i
         elapsed_time = t2 - t1
         ollm_logging.info(f"Generation time: {elapsed_time} seconds")
 
-        if model_params.multimodal_image and model_params.image_processor_class is not None:
-            with ClearCacheContext():
-                output_text = tokenizer.batch_decode(tokens, **model_params.tokenizer_decode_kwargs)[0].strip()
-        elif model_params.require_tokenization:
+        if model_params.require_tokenization:
             input_ids = generate_kwargs["input_ids"]
             with ClearCacheContext():
                 output_text = tokenizer.decode(
