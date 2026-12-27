@@ -30,6 +30,8 @@ Please follow these steps to install the software:
   pip install -r requirements.txt
   ```
 
+* ⚠️ Important: To use an NVIDIA GPU on Windows or Linux, follow the platform-specific instructions below instead. The pre-built `llama-cpp-python` wheels need CUDA 12, but the command above installs the latest PyTorch, which uses CUDA 13, and the application then fails to start.
+
 #### (Optional) Installation for Flash Attention
 
 * To enable Flash Attention in some models, if CUDA is available, install Flash Attention:
@@ -49,8 +51,9 @@ Please follow these steps to install the software:
     * Source URL: [https://abetlen.github.io/llama-cpp-python/whl/cu124/llama-cpp-python/](https://abetlen.github.io/llama-cpp-python/whl/cu124/llama-cpp-python/)
 
     ```bash
-    wget https://github.com/abetlen/llama-cpp-python/releases/download/v0.3.16-cu124/llama_cpp_python-0.3.16-cp311-cp311-linux_x86_64.whl
-    pip install llama_cpp_python-0.3.16-cp311-cp311-linux_x86_64.whl
+    pip install torch==2.14.1 torchvision==0.29.1 --index-url https://download.pytorch.org/whl/cu126
+    wget https://github.com/abetlen/llama-cpp-python/releases/download/v0.3.4-cu124/llama_cpp_python-0.3.4-cp311-cp311-win_amd64.whl
+    pip install llama_cpp_python-0.3.4-cp311-cp311-win_amd64.whl
     pip install -r requirements.txt
     ```
 
@@ -90,6 +93,7 @@ Please follow these steps to install the software:
     * Source URL: [https://abetlen.github.io/llama-cpp-python/whl/cu121/llama-cpp-python/](https://abetlen.github.io/llama-cpp-python/whl/cu121/llama-cpp-python/)
 
     ```bash
+    pip install torch==2.14.1 torchvision==0.29.1 --index-url https://download.pytorch.org/whl/cu126
     wget https://github.com/abetlen/llama-cpp-python/releases/download/v0.3.4-cu121/llama_cpp_python-0.3.4-cp311-cp311-linux_x86_64.whl
     pip install llama_cpp_python-0.3.4-cp311-cp311-linux_x86_64.whl
     pip install -r requirements.txt
