@@ -3,7 +3,6 @@ import os
 import platform
 
 import torch
-from auto_gptq import AutoGPTQForCausalLM
 from huggingface_hub import snapshot_download
 from transformers import (AutoModelForCausalLM, AutoTokenizer, StoppingCriteriaList,
                           TextIteratorStreamer)
@@ -27,7 +26,7 @@ class DefaultModel(LLMConfig):
             tokenizer_class=AutoTokenizer,
             model_kwargs=dict(
                 device_map="auto",
-                torch_dtype="auto",
+                dtype="auto",
             ),
             tokenizer_kwargs=dict(
             ),
@@ -71,7 +70,7 @@ class OpenCalmModel(LLMConfig):
             tokenizer_class=AutoTokenizer,
             model_kwargs=dict(
                 device_map="auto",
-                torch_dtype="auto",
+                dtype="auto",
             ),
             tokenizer_kwargs=dict(
                 use_fast=True,
@@ -129,7 +128,7 @@ class GPTNeoXModel(LLMConfig):
             tokenizer_class=AutoTokenizer,
             model_kwargs=dict(
                 device_map="auto",
-                torch_dtype="auto",
+                dtype="auto",
             ),
             tokenizer_kwargs=dict(
                 use_fast=False,
@@ -185,7 +184,7 @@ class StableLMTunedModel(LLMConfig):
             tokenizer_class=AutoTokenizer,
             model_kwargs=dict(
                 device_map="auto",
-                torch_dtype="auto",
+                dtype="auto",
             ),
             tokenizer_kwargs=dict(
                 use_fast=True,
@@ -254,7 +253,7 @@ class JapaneseStableLMModel(LLMConfig):
             tokenizer_class=AutoTokenizer,
             model_kwargs=dict(
                 device_map="auto",
-                torch_dtype=torch.float16,
+                dtype=torch.float16,
                 low_cpu_mem_usage=True,
             ),
             tokenizer_kwargs=dict(
@@ -285,110 +284,6 @@ class JapaneseStableLMModel(LLMConfig):
         return output_text
 
 
-@register_model("llama-2-chat-gptq")
-class ChatGPTQModel(LLMConfig):
-    include_name: str = "Llama-2-7b-Chat-GPTQ"
-
-    system_message = llama2_message
-
-    prompt_template = "[INST] <<SYS>>\n{system}\n<</SYS>>\n\n{prompt} [/INST]"
-
-    def __init__(self):
-        super().__init__(
-            model_class=AutoGPTQForCausalLM,
-            tokenizer_class=AutoTokenizer,
-            model_kwargs=dict(
-                device_map="auto",
-                torch_dtype=torch.float16,
-                use_safetensors=True,
-                trust_remote_code=False,
-                revision="main",
-                use_triton=False,
-                quantize_config=None,
-                offload_buffers=True,
-            ),
-            tokenizer_kwargs=dict(
-                use_fast=True,
-            ),
-            tokenizer_input_kwargs=dict(
-                return_tensors="pt",
-                add_special_tokens=True,
-            ),
-            tokenizer_decode_kwargs=dict(
-                skip_special_tokens=True,
-            ),
-            output_text_only=True,
-        )
-
-    @replace_br_and_code
-    @clear_cache_decorator
-    def create_prompt(self, chatbot, ollm_model_id, input_text_box, rag_text_box, tokenizer=None):
-        prompt = self.prompt_template.format(system=self.system_message, prompt=input_text_box)
-        return prompt
-
-    @clear_cache_decorator
-    def get_generate_kwargs(self, tokenizer, inputs, ollm_model_id, generate_params):
-        generate_kwargs = super().get_generate_kwargs(tokenizer, inputs, ollm_model_id, generate_params)
-        generate_kwargs.pop("token_type_ids", None)
-        return generate_kwargs
-
-    @clear_cache_decorator
-    def retreive_output_text(self, input_text, output_text, ollm_model_id, tokenizer=None):
-        return output_text
-
-
-@register_model("kunoichi")
-class KunoichiGPTQModel(LLMConfig):
-    include_name: str = "Kunoichi"
-
-    system_message = "Below is an instruction that describes a task. Write a response that appropriately completes the request."
-
-    prompt_template = "{system}\n\n### Instruction:\n{prompt}\n\n### Response:\n"
-
-    def __init__(self):
-        super().__init__(
-            model_class=AutoGPTQForCausalLM,
-            tokenizer_class=AutoTokenizer,
-            model_kwargs=dict(
-                device_map="auto",
-                torch_dtype=torch.float16,
-                use_safetensors=True,
-                trust_remote_code=False,
-                revision="main",
-                use_triton=False,
-                quantize_config=None,
-                offload_buffers=True,
-            ),
-            tokenizer_kwargs=dict(
-                use_fast=True,
-            ),
-            tokenizer_input_kwargs=dict(
-                return_tensors="pt",
-                add_special_tokens=True,
-            ),
-            tokenizer_decode_kwargs=dict(
-                skip_special_tokens=True,
-            ),
-            output_text_only=True,
-        )
-
-    @replace_br_and_code
-    @clear_cache_decorator
-    def create_prompt(self, chatbot, ollm_model_id, input_text_box, rag_text_box, tokenizer=None):
-        prompt = self.prompt_template.format(system=self.system_message, prompt=input_text_box)
-        return prompt
-
-    @clear_cache_decorator
-    def get_generate_kwargs(self, tokenizer, inputs, ollm_model_id, generate_params):
-        generate_kwargs = super().get_generate_kwargs(tokenizer, inputs, ollm_model_id, generate_params)
-        generate_kwargs.pop("token_type_ids", None)
-        return generate_kwargs
-
-    @clear_cache_decorator
-    def retreive_output_text(self, input_text, output_text, ollm_model_id, tokenizer=None):
-        return output_text
-
-
 @register_model("phi-3")
 class PHI3Model(LLMConfig):
     include_name: list = ["Phi-3-mini", "Phi-3-small"]
@@ -398,13 +293,13 @@ class PHI3Model(LLMConfig):
     def __init__(self):
         model_kwargs = dict(
             device_map="auto",
-            torch_dtype="auto",
+            dtype="auto",
             trust_remote_code=True,
         )
         if hasattr(self, "model_id") and "-small" in self.model_id:
             quantization_config = copy.deepcopy(self.quantization_4bit_config)
             quantization_config.llm_int8_skip_modules = ["o_proj", "lm_head"]
-            model_kwargs.update(dict(quantization_config=quantization_config, torch_dtype=torch.float16))
+            model_kwargs.update(dict(quantization_config=quantization_config, dtype=torch.float16))
         if not self.is_ampere_or_newer() or not check_package_installed("flash_attn"):
             model_kwargs.update(dict(attn_implementation="eager"))
 
@@ -469,7 +364,7 @@ class OpenELMModel(LLMConfig):
             tokenizer_class=AutoTokenizer,
             model_kwargs=dict(
                 device_map="auto",
-                torch_dtype="auto",
+                dtype="auto",
                 trust_remote_code=True,
             ),
             tokenizer_kwargs=dict(
@@ -514,13 +409,13 @@ class GemmaModel(LLMConfig):
     def __init__(self):
         model_kwargs = dict(
             device_map="auto",
-            torch_dtype=torch.bfloat16,
+            dtype=torch.bfloat16,
             trust_remote_code=True,
         )
         if hasattr(self, "model_id") and "-9b" in self.model_id:
             quantization_config = copy.deepcopy(self.quantization_4bit_config)
             quantization_config.llm_int8_skip_modules = ["o_proj", "lm_head"]
-            model_kwargs.update(dict(quantization_config=quantization_config, torch_dtype=torch.float16))
+            model_kwargs.update(dict(quantization_config=quantization_config, dtype=torch.float16))
 
         super().__init__(
             model_class=AutoModelForCausalLM,
@@ -565,7 +460,7 @@ class QwenModel(LLMConfig):
             tokenizer_class=AutoTokenizer,
             model_kwargs=dict(
                 device_map="auto",
-                torch_dtype="auto",
+                dtype="auto",
             ),
             tokenizer_kwargs=dict(
             ),
@@ -623,7 +518,7 @@ class RakutenAIModel(LLMConfig):
             tokenizer_class=AutoTokenizer,
             model_kwargs=dict(
                 device_map="auto",
-                torch_dtype=torch.bfloat16,
+                dtype=torch.bfloat16,
             ),
             tokenizer_kwargs=dict(
             ),
@@ -683,7 +578,7 @@ class RinnaYouriModel(LLMConfig):
             tokenizer_class=AutoTokenizer,
             model_kwargs=dict(
                 device_map="auto",
-                torch_dtype=torch.bfloat16,
+                dtype=torch.bfloat16,
             ),
             tokenizer_kwargs=dict(
             ),
@@ -740,7 +635,7 @@ class ChatQAModel(LLMConfig):
     def __init__(self):
         model_kwargs = dict(
             device_map="auto",
-            torch_dtype=torch.float16,
+            dtype=torch.float16,
         )
         if hasattr(self, "model_id") and "-8B" in self.model_id:
             quantization_config = copy.deepcopy(self.quantization_4bit_config)
@@ -822,7 +717,7 @@ class MistralModel(LLMConfig):
             tokenizer_class=AutoTokenizer,
             model_kwargs=dict(
                 device_map="auto",
-                torch_dtype=torch.bfloat16,
+                dtype=torch.bfloat16,
             ),
             tokenizer_kwargs=dict(
                 use_fast=False,
@@ -903,7 +798,7 @@ class TransformersLLM(BaseAbstractLLM):
         llm.cpu_execution(cpu_execution_chk)
 
         if platform.system() == "Darwin":
-            llm.model_kwargs.update(dict(torch_dtype=torch.float32))
+            llm.model_kwargs.update(dict(dtype=torch.float32))
 
         ollm_logging.info(f"model_kwargs: {llm.model_kwargs}")
 
@@ -962,8 +857,6 @@ def get_ollm_model_ids():
         "Rakuten/RakutenAI-7B-chat",
         "Rakuten/RakutenAI-7B-instruct",
         "rinna/youri-7b-chat",
-        "TheBloke/Llama-2-7b-Chat-GPTQ",
-        "TheBloke/Kunoichi-7B-GPTQ",
     ]
 
     add_tfs_model_ids = []

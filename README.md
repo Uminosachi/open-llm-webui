@@ -9,7 +9,7 @@ Please follow these steps to install the software:
 * Create a new conda environment:
 
   ```bash
-  conda create -n ollm python=3.10
+  conda create -n ollm python=3.11
   conda activate ollm
   ```
 
@@ -49,8 +49,8 @@ Please follow these steps to install the software:
     * Source URL: [https://abetlen.github.io/llama-cpp-python/whl/cu124/llama-cpp-python/](https://abetlen.github.io/llama-cpp-python/whl/cu124/llama-cpp-python/)
 
     ```bash
-    wget https://github.com/abetlen/llama-cpp-python/releases/download/v0.3.16-cu124/llama_cpp_python-0.3.16-cp310-cp310-linux_x86_64.whl
-    pip install llama_cpp_python-0.3.16-cp310-cp310-linux_x86_64.whl
+    wget https://github.com/abetlen/llama-cpp-python/releases/download/v0.3.16-cu124/llama_cpp_python-0.3.16-cp311-cp311-linux_x86_64.whl
+    pip install llama_cpp_python-0.3.16-cp311-cp311-linux_x86_64.whl
     pip install -r requirements.txt
     ```
 
@@ -90,8 +90,8 @@ Please follow these steps to install the software:
     * Source URL: [https://abetlen.github.io/llama-cpp-python/whl/cu121/llama-cpp-python/](https://abetlen.github.io/llama-cpp-python/whl/cu121/llama-cpp-python/)
 
     ```bash
-    wget https://github.com/abetlen/llama-cpp-python/releases/download/v0.3.4-cu121/llama_cpp_python-0.3.4-cp310-cp310-linux_x86_64.whl
-    pip install llama_cpp_python-0.3.4-cp310-cp310-linux_x86_64.whl
+    wget https://github.com/abetlen/llama-cpp-python/releases/download/v0.3.4-cu121/llama_cpp_python-0.3.4-cp311-cp311-linux_x86_64.whl
+    pip install llama_cpp_python-0.3.4-cp311-cp311-linux_x86_64.whl
     pip install -r requirements.txt
     ```
 
@@ -184,7 +184,6 @@ To download the model:
 | Mistral AI    | Mistral-7B-Instruct-v0.3                                                                   |
 | Rakuten       | RakutenAI-7B-chat, RakutenAI-7B-instruct                                                   |
 | rinna         | youri-7b-chat                                                                              |
-| TheBloke      | Llama-2-7b-Chat-GPTQ, Kunoichi-7B-GPTQ                                                     |
 
 * 📋 Note: By adding the repository paths of models to `model_manager/add_tfs_models.txt`, they will be included in the list of Model IDs and displayed in the UI.
 * 🔍 Note: The downloaded model file will be stored in the `.cache/huggingface/hub` directory of your home directory.
@@ -209,7 +208,6 @@ To download the model:
 | Provider      | Model Names                                                                                |
 |---------------|--------------------------------------------------------------------------------------------|
 | Microsoft     | Phi-3-mini-4k-instruct-q4.gguf, Phi-3-mini-4k-instruct-fp16.gguf                           |
-| TheBloke      | llama-2-7b-chat.Q4_K_M.gguf                                                                |
 | QuantFactory  | Meta-Llama-3-8B-Instruct.Q4_K_M.gguf                                                       |
 
 #### Using any GGUF file

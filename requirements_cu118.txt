@@ -1,12 +1,11 @@
 --extra-index-url https://download.pytorch.org/whl/cu118
---extra-index-url https://huggingface.github.io/autogptq-index/whl/cu118
 torch>=2.4.1
 torchvision
 accelerate
 gradio>=6
 gradio-client
 huggingface-hub
-transformers>=4.50.0,<5
+transformers>=5.27.1,<6
 safetensors
 sentencepiece
 # xformers
@@ -14,7 +13,6 @@ sentencepiece
 protobuf
 pysbd
 sacremoses
-auto-gptq
 einops
 # llama-cpp-python
 bitsandbytes
