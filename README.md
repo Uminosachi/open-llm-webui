@@ -194,13 +194,14 @@ To download the model:
   * [Llama 3 model by Meta](https://huggingface.co/meta-llama/Meta-Llama-3-8B)
   * [Llama 2 model by Meta](https://huggingface.co/meta-llama/Llama-2-7b-hf)
   * [Gemma 1.1 model by Google](https://huggingface.co/google/gemma-1.1-2b-it)
+  * [TranslateGemma model by Google](https://huggingface.co/google/translategemma-4b-it) (required for the translation option)
 
 #### Login to Hugging Face
 
 * Before downloading any models, please log in via the command line using:
 
   ```bash
-  huggingface-cli login
+  hf auth login
   ```
 
 ### 🦙 Model List (llama.cpp)
@@ -278,7 +279,9 @@ To download the model:
 
 * When you enable the `Translate (ja->en/en->ja)` checkbox:
   * Any input in Japanese will be automatically translated to English, and responses in English will be automatically translated back into Japanese.
-  * ⚠️ Note: Downloading the translation model for the first time may take some time.
+  * Translation uses [google/translategemma-4b-it](https://huggingface.co/google/translategemma-4b-it). Request access on its model page and log in to Hugging Face before enabling the checkbox.
+  * ⚠️ Note: About 8.6 GB is downloaded the first time.
+  * ⚠️ Note: The translation model uses about 3.5 GB of additional VRAM (4-bit) and stays loaded until the application is restarted. If less than 5 GB of VRAM is free, it runs on the CPU, which is much slower.
 
 ![UI image](images/open-ollm-webui_ui_image_1.png)
 
@@ -292,6 +295,7 @@ To download the model:
 | Meta          | Llama-2                                  | [Llama 2 Community License][4]   |
 | Microsoft     | Phi-4                                    | [The MIT License][5]             |
 | Google        | Gemma                                    | [Gemma Terms of Use][6]          |
+| Google        | TranslateGemma                           | [Gemma Terms of Use][6]          |
 | NVIDIA        | Llama3-ChatQA                            | [Llama 3 Community License][3]   |
 | Alibaba Group | Qwen2.5-3B-Instruct                      | [Qwen RESEARCH LICENSE][7]       |
 | Alibaba Group | Qwen2.5-7B-Instruct                      | [Apache License 2.0][8]          |
