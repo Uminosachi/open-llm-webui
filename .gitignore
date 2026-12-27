@@ -7,6 +7,9 @@ model_outputs.txt
 model_outputs.json
 *.whl
 
+# Design docs and implementation plans
+docs/superpowers/
+
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[cod]
