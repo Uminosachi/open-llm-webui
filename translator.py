@@ -21,7 +21,9 @@ def _split_blocks(text):
     lines = []
     in_code = False
     for line in text.splitlines():
-        if line.lstrip().startswith("```"):
+        fence = line.lstrip()
+        # A line such as ```code``` opens and closes on its own, so it does not start a block.
+        if fence.startswith("```") and (in_code or "```" not in fence[3:]):
             in_code = not in_code
         if line.strip() or in_code:
             lines.append(line)

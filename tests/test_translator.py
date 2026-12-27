@@ -32,6 +32,12 @@ def test_oversized_paragraph_is_kept_whole():
     assert translator.split_text("a b c d e\n\nf", count_words, limit=3) == ["a b c d e", "f"]
 
 
+def test_one_line_fence_does_not_open_a_code_block():
+    code = "```python\nx = 1\n\ny = 2\n```"
+    text = f"```pip install x```\n\na b c\n\n{code}"
+    assert translator.split_text(text, count_words, limit=3) == ["```pip install x```", "a b c", code]
+
+
 def test_unclosed_code_block_is_one_block():
     text = "a b c\n\n```python\nx = 1\n\ny = 2"
     assert translator.split_text(text, count_words, limit=3) == ["a b c", "```python\nx = 1\n\ny = 2"]

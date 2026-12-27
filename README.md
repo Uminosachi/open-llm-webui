@@ -129,7 +129,7 @@ Please follow these steps to install the software:
   * Install the necessary Python packages:
 
     ```bash
-    BUILD_CUDA_EXT=0 pip install -r requirements.txt
+    pip install -r requirements.txt
     ```
 
   * Rebuild the `bitsandbytes` package with the CPU option.
@@ -282,7 +282,7 @@ To download the model:
   * Translation uses [google/translategemma-4b-it](https://huggingface.co/google/translategemma-4b-it). Request access on its model page and log in to Hugging Face before enabling the checkbox.
   * ⚠️ Note: If the model cannot be loaded, the reason is shown on the screen. After getting access and logging in, send your message again.
   * ⚠️ Note: About 8.6 GB is downloaded the first time.
-  * ⚠️ Note: The translation model uses about 3.5 GB of additional VRAM (4-bit) and stays loaded until the application is restarted. If less than 5 GB of VRAM is free, it runs on the CPU, which is much slower.
+  * ⚠️ Note: The translation model uses about 3.5 GB of additional VRAM (4-bit) and stays loaded until the application is restarted. If less than 5 GB of VRAM is free, it runs on the CPU, which is much slower. To move it back to the GPU, free up VRAM and restart the application.
 
 ![UI image](images/open-ollm-webui_ui_image_1.png)
 
@@ -302,7 +302,6 @@ To download the model:
 | Mistral AI    | Mistral-7B-Instruct                      | [Apache License 2.0][8]          |
 | Rakuten       | RakutenAI                                | [Apache License 2.0][8]          |
 | rinna         | Youri                                    | [Llama 2 Community License][9]   |
-| Sanji Watsuki | Kunoichi-7B                              | [CC-BY-NC-4.0][10]               |
 | Hugging Face  | llava-v1.6-mistral-7b-hf                 | [Apache License 2.0][8]          |
 | Hugging Face  | llava-v1.6-vicuna-7b-hf, llava-1.5-7b-hf | [Llama 2 Community License][9]   |
 | Sakana AI     | EvoVLM-JP-v1-7B                          | [Apache License 2.0][12]         |
@@ -315,5 +314,4 @@ To download the model:
 [7]: https://huggingface.co/Qwen/Qwen2.5-3B-Instruct/blob/main/LICENSE
 [8]: https://huggingface.co/datasets/choosealicense/licenses/blob/main/markdown/apache-2.0.md
 [9]: https://ai.meta.com/llama/license/
-[10]: https://spdx.org/licenses/CC-BY-NC-4.0
 [12]: https://www.apache.org/licenses/LICENSE-2.0
